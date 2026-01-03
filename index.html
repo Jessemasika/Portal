@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>NYS Portal</title>
+  <style>
+    body { font-family: Arial; margin: 0; background: #f4f4f4; }
+    .login-box {
+      background: rgb(126, 248, 77); padding: 20px; border-radius: 8px;
+      width: 350px; text-align: center; margin: 100px auto;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+    .logo-bar { display: flex; justify-content: space-between; margin-bottom: 15px; }
+    .logo-bar img { height: 60px; }
+    h2 { color: #137e13; margin-bottom: 20px; }
+    input { width: 90%; padding: 10px; margin: 8px 0; border: 1px solid #006400; border-radius: 4px; }
+    button { background: #1e851e; color: white; padding: 10px; border: none; border-radius: 4px; width: 100%; cursor: pointer; font-weight: bold; }
+    button:hover { background: #136b13; }
+    #error { color: red; margin-top: 10px; }
+    .dashboard { display: none; }
+
+    header { background: #158515; color: white; padding: 15px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+    header img { height: 50px; margin-left:10px; margin-right:15px; }
+
+    .hamburger { display: none; font-size: 24px; cursor: pointer; }
+
+    .sidebar {
+      width: 220px; background: #1b801b; color: white;
+      height: calc(100vh - 50px); float: left; padding: 20px;
+      position: fixed; top: 50px; left: 0; overflow-y: auto;
+      transition: transform 0.3s ease;
+    }
+    .sidebar.active { transform: translateX(0); }
+    .sidebar h3 { margin-top: 20px; font-size: 14px; border-bottom: 1px solid #ccc; padding-bottom: 5px; }
+    .sidebar ul { list-style: none; padding: 0; }
+    .sidebar ul li { margin: 10px 0; cursor: pointer; }
+    .sidebar ul li:hover { text-decoration: underline; }
+
+    .sidebar-profile { background: #136b13; padding:10px; border-radius:6px; margin-bottom:10px; }
+
+    .content { margin-left: 240px; padding: 20px; transition: margin-left 0.3s ease; }
+    .card { background: white; padding: 15px; margin-bottom: 15px; border-radius: 6px; }
+
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border: 1px solid #ddd; padding: 8px; }
+    th { background: #227922; color: white; }
+
+    /* Spinner animation */
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    footer { background:#158515; color:white; text-align:center; padding:10px; width:100%; font-size:14px; position: fixed; bottom:0; }
+
+    @media (max-width: 1100px) {
+      .hamburger { display: block; }
+      .sidebar { transform: translateX(-100%); z-index: 200; }
+      .sidebar.active { transform: translateX(0); }
+      .content { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Login -->
+  <div class="login-box" id="login">
+    <div class="logo-bar">
+      <img src="court of arms.png" alt="Court of Arms">
+      <img src="nyslogo.png" alt="NYS Logo">
+    </div>
+    <h2>NYS Portal Login</h2>
+    <input type="text" id="name" placeholder="Name">
+    <input type="password" id="serviceNumber" placeholder="Service Number">
+    <div style="text-align:left; margin:5px 0;">
+      <input type="checkbox" id="rememberMe"> <label for="rememberMe">Remember Me</label>
+    </div>
+    <button onclick="login()">Log In</button>
+    <p id="error"></p>
+    <div id="spinner" style="display:none; margin-top:10px;">
+      <div style="border:4px solid #f3f3f3; border-top:4px solid #1e851e; border-radius:50%; width:30px; height:30px; animation:spin 1s linear infinite; margin:0 auto;"></div>
+    </div>
+  </div>
+
+  <!-- Recruit Dashboard -->
+  <div id="recruit" class="dashboard">
+    <header>
+      <div style="display:flex; align-items:center;">
+        <span class="hamburger" onclick="toggleSidebar()">☰</span>
+        <img src="nyslogo.png"><span>Recruit Dashboard</span>
+      </div>
+    </header>
+    <div class="sidebar">
+      <div id="sidebarProfile" class="sidebar-profile">
+        <h3>Profile</h3>
+        <p id="sidebarProfileDetails"></p>
+      </div>
+      <h3>DASHBOARD</h3><ul><li>Personal Profile</li></ul>
+      <h3 id="schoolSection">SCHOOL</h3><ul><li>Class Schedule</li></ul>
+      <h3>UNIT</h3>
+      <ul>
+        <li id="unitSelectLi">Choose Unit
+          <select id="unitSelect"></select>
+        </li>
+        <li><button onclick="assignUnit()">Confirm Arrival</button></li>
+      </ul>
+      <h3>PASS</h3><ul><li>Request Day Pass</li><li>Request Home Pass</li><li>Pass History</li></ul>
+    </div>
+    <div class="content"><div id="welcomeMessage" class="card"></div></div>
+  </div>
+
+  <!-- Officer Dashboard -->
+  <div id="officer" class="dashboard">
+    <header>
+      <div style="display:flex; align-items:center;">
+        <span class="hamburger" onclick="toggleSidebar()">☰</span>
+        <img src="nyslogo.png"><span>Officer Dashboard</span>
+      </div>
+    </header>
+    <div class="sidebar">
+      <div id="sidebarProfile" class="sidebar-profile">
+        <h3>Profile</h3>
+        <p id="sidebarProfileDetails"></p>
+      </div>
+      <h3>DASHBOARD</h3><ul><li>Personal Profile</li></ul>
+      <h3>UNIT</h3><ul><li id="unitSelectLi">Choose Unit
+        <select id="unitSelect"></select>
+      </li>
+      <li><button onclick="assignUnit()">Confirm Arrival</button></li></ul>
+      <h3>PASS</h3><ul><li>Request Day Pass</li><li>Request Home Pass</li><li>Pass History</li></ul>
+    </div>
+    <div class="content"><div id="welcomeMessageOfficer" class="card"></div></div>
+  </div>
+
+  <!-- Commanding Officer Dashboard -->
+  <div id="commanding" class="dashboard">
+    <header>
+      <div style="display:flex; align-items:center;">
+        <span class="hamburger" onclick="toggleSidebar()">☰</span>
+        <img src="nyslogo.png"><span>Commanding Officer Dashboard</span>
+      </div>
+    </header>
+    <div class="sidebar">
+      <div id="sidebarProfile" class="sidebar-profile">
+        <h3>Profile</h3>
+        <p id="sidebarProfileDetails"></p>
+      </div>
+      <h3>DASHBOARD</h3><ul><li>Personal Profile</li></ul>
+      <h3>UNIT</h3><ul><li>Unit Overview</li><li>Recruits List</li><li>Officers Count</li></ul>
+      <h3>PASS</h3><ul><li>Approve Pass Requests</li><li>Pass Log</li></ul>
+    </div>
+    <div class="content">
+      <div id="welcomeMessageCO" class="card"></div>
+      <div class="card">
+        <h3>Recruits List</h3>
+        <table id="recruitsTable"><tr><th>Name</th><th>Reg Number</th><th>Status</th></tr></table>
+        <p id="officersCount"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Director General Dashboard -->
+  <div id="dg" class="dashboard">
+    <header>
+      <div style="display:flex; align-items:center;">
+        <span class="hamburger" onclick="toggleSidebar()">☰</span>
+        <img src="nyslogo.png"><span>Director General Dashboard</span>
+      </div>
+    </header>
+    <div class="sidebar">
+      <div id="sidebarProfile" class="sidebar-profile">
+        <h3>Profile</h3>
+        <p id="sidebarProfileDetails"></p>
+      </div>
+      <h3>DASHBOARD</h3><ul><li>Units Overview</li></ul>
+      <h3>UNITS</h3><ul><li>Unit Breakdown</li></ul>
+    </div>
+    <div class="content">
+      <div id="welcomeMessageDG" class="card"></div>
+      <div class="card">
+        <h3>Unit Breakdown</h3>
+        <table id="unitBreakdownTable">
+          <tr><th>Unit</th><th>CO</th><th>Officers</th><th>Recruits</th></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <footer>Designed by Netshaker's Hub</footer>
+
+  <script>
+    const units = [
+      "Nairobi Holding Unit | Nairobi County","Mechanical and Transport Branch | Nairobi County",
+      "Yatta Field Unit | Machakos County","Athi River Field Unit | Machakos County",
+      "Mavoloni Field Unit | Machakos County","Turbo Field Unit | Uasin Gishu County",
+      "Witu Development Unit | Lamu County","L. Kenyatta Mpeketoni Sub Unit | Lamu County",
+      "Hindi Development Unit | Lamu County","Lambwe Development Unit | Homa Bay County",
+      "Tumaini Field Unit | Nyandarua County","Garissa Mbalambala Field Unit | Garissa County",
+      "Kerio Valley Development Unit | Elgeyo Marakwet County","Tana Basin Road Project | Tana River County",
+      "Bura Hola Irrigation Project | Tana River County","Mwatate Field Unit | Tana River County",
+      "Nakuru Sub Station Unit | Nakuru County","Naivasha Technical Training Institute | Nakuru County",
+      "Meru Substation Unit | Meru County","Miritini Sub Station Unit | Mombasa County",
+      "Mogotio Sub Unit | Baringo County","Kisumu Unit | Kisumu County","Kisii Sub-Unit | Kisii County"
+    ];
+
+    const users = [
+      { name: "Tebur", serviceNumber: "215720", role: "Recruit", unit: "", commandingOfficer: "", joinDate: "2025-01-01", status: "Class", gender: "Male", email: "jesse@nys.go.ke", phone: "0712345678" },
+      { name: "Mary", serviceNumber: "317845", role: "Officer", unit: "", commandingOfficer: "", joinDate: "2024-12-01", rank: "Lieutenant", gender: "Female", email: "mary@nys.go.ke", phone: "0723456789" },
+      { name: "John", serviceNumber: "128904", role: "Commanding Officer", unit: "Nairobi Holding Unit | Nairobi County", joinDate: "2020-01-01", gender: "Male", email: "john@nys.go.ke", phone: "0734567890" },
+      { name: "Matilda", serviceNumber: "220430", role: "Director General", joinDate: "2015-01-01", gender: "Male", email: "dg@nys.go.ke", phone: "0745678901" }
+    ];
+
+    let currentUser = null;
+
+    window.onload = function(){
+      const savedName = localStorage.getItem("nysName");
+      const savedService = localStorage.getItem("nysService");
+      if(savedName && savedService){
+        document.getElementById("name").value = savedName;
+        document.getElementById("serviceNumber").value = savedService;
+        document.getElementById("rememberMe").checked = true;
+      }
+
+      // populate unit selects
+      document.querySelectorAll("#unitSelect").forEach(select => {
+        units.forEach(u => {
+          const opt = document.createElement("option");
+          opt.value = u;
+          opt.textContent = u;
+          select.appendChild(opt);
+        });
+      });
+    };
+
+    function login(){
+      const name = document.getElementById("name").value.trim();
+      const serviceNumber = document.getElementById("serviceNumber").value.trim();
+      const error = document.getElementById("error");
+      const spinner = document.getElementById("spinner");
+
+      const user = users.find(u=>u.name.toLowerCase()===name.toLowerCase() && u.serviceNumber===serviceNumber);
+      if(!user){ error.textContent="Invalid name or service number!"; return; }
+      error.textContent="";
+      if(document.getElementById("rememberMe").checked){
+        localStorage.setItem("nysName",name); localStorage.setItem("nysService",serviceNumber);
+      } else {
+        localStorage.removeItem("nysName"); localStorage.removeItem("nysService");
+      }
+      spinner.style.display="block";
+      setTimeout(()=>{ currentUser=user; spinner.style.display="none"; document.getElementById("login").style.display="none"; loadDashboard(user); },800);
+    }
+
+    function loadDashboard(user){
+      document.querySelectorAll(".dashboard").forEach(d=>d.style.display="none");
+      if(user.role==="Recruit"){ document.getElementById("recruit").style.display="block"; document.getElementById("welcomeMessage").innerHTML=`<h2>Welcome Recruit ${user.name}</h2>`; updateSidebarProfile(); }
+      if(user.role==="Officer"){ document.getElementById("officer").style.display="block"; document.getElementById("welcomeMessageOfficer").innerHTML=`<h2>Welcome Officer ${user.name}</h2>`; updateSidebarProfile(); }
+      if(user.role==="Commanding Officer"){ document.getElementById("commanding").style.display="block"; document.getElementById("welcomeMessageCO").innerHTML=`<h2>Welcome CO ${user.name}</h2>`; showCOStats(user); updateSidebarProfile(); }
+      if(user.role==="Director General"){ document.getElementById("dg").style.display="block"; document.getElementById("welcomeMessageDG").innerHTML=`<h2>Welcome DG ${user.name}</h2>`; showDGStats(); updateSidebarProfile(); }
+    }
+
+    function updateSidebarProfile(){
+      if(!currentUser) return;
+      const joinDate = new Date(currentUser.joinDate);
+      const today = new Date();
+      const daysInService = Math.floor((today-joinDate)/(1000*60*60*24));
+      let coName = currentUser.commandingOfficer || "N/A";
+      if(currentUser.role==="Commanding Officer") coName = "Self";
+      document.querySelectorAll("#sidebarProfileDetails").forEach(p => {
+        p.innerHTML = `<strong>Unit:</strong> ${currentUser.unit || "Not Assigned"}<br>
+        <strong>Commanding Officer:</strong> ${coName}<br>
+        <strong>Days in Service:</strong> ${daysInService} days`;
+      });
+    }
+
+    function assignUnit(){
+      const select = document.getElementById("unitSelect");
+      const selectedUnit = select.value;
+      if(!selectedUnit) return alert("Please select a unit.");
+      currentUser.unit = selectedUnit;
+      const co = users.find(u=>u.role==="Commanding Officer" && u.unit===selectedUnit);
+      if(co) currentUser.commandingOfficer = co.name;
+      // hide selection
+      document.getElementById("unitSelectLi").style.display="none";
+      updateSidebarProfile();
+      if(currentUser.role==="Recruit" || currentUser.role==="Officer") {
+        showCOStats(users.find(u=>u.name===currentUser.commandingOfficer));
+        showDGStats();
+      }
+    }
+
+    function showCOStats(co){
+      if(!co) return;
+      const recruits=users.filter(u=>u.commandingOfficer===co.name && u.role==="Recruit");
+      const officers=users.filter(u=>u.commandingOfficer===co.name && u.role==="Officer");
+      const table=document.getElementById("recruitsTable");
+      table.innerHTML="<tr><th>Name</th><th>Reg Number</th><th>Status</th></tr>";
+      recruits.forEach(r=>{ const tr=document.createElement("tr"); tr.innerHTML=`<td>${r.name}</td><td>${r.serviceNumber}</td><td>${r.status}</td>`; table.appendChild(tr); });
+      document.getElementById("officersCount").textContent=`Officers in your unit: ${officers.length}`;
+    }
+
+    function showDGStats(){
+      const table=document.getElementById("unitBreakdownTable");
+      table.innerHTML="<tr><th>Unit</th><th>CO</th><th>Officers</th><th>Recruits</th></tr>";
+      units.forEach(u=>{
+        const co=users.find(us=>us.role==="Commanding Officer" && us.unit===u);
+        const recruits=users.filter(us=>us.unit===u && us.role==="Recruit");
+        const officers=users.filter(us=>us.unit===u && us.role==="Officer");
+        const tr=document.createElement("tr");
+        tr.innerHTML=`<td>${u}</td><td>${co?co.name:"N/A"}</td><td>${officers.length}</td><td>${recruits.length}</td>`;
+        table.appendChild(tr);
+      });
+    }
+
+    function toggleSidebar(){
+      document.querySelectorAll(".sidebar").forEach(sb=>sb.classList.toggle("active"));
+      updateSidebarProfile();
+    }
+  </script>
+</body>
+</html>
